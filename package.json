@@ -1,0 +1,11 @@
+{
+  "name": "phishing-website",
+  "version": "1.0.0",
+  "description": "Phishing Website",
+  "scripts": {
+    "start": "echo 'Server is running'"
+  },
+  "keywords": ["phishing"],
+  "author": "Ashraf",
+  "license": "ISC"
+}

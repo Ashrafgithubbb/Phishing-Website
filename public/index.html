@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Phishing Detector 3000</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  .container {
+    background: white;
+    width: 420px;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    color: #2c3e50;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #4a90e2;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  button:hover {
+    background: #3b7fd6;
+  }
+
+  .status {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 8px;
+    display: none;
+    color: white;
+    font-weight: bold;
+  }
+
+  .safe {
+    background: #4CAF50;
+  }
+
+  .phishing {
+    background: #E74C3C;
+  }
+
+  .report {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 8px;
+    background: #eef2f7;
+    text-align: left;
+    display: none;
+    font-size: 14px;
+  }
+
+  .report h3 {
+    margin-top: 0;
+    color: #2c3e50;
+  }
+
+  .powered {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #777;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>PHISHING DETECTOR 3000</h1>
+
+  <input type="text" id="urlInput" placeholder="Enter URL here">
+
+  <button onclick="scan()">Scan for Phishing</button>
+
+  <div class="powered">Powered by Heuristic & ML Prototype</div>
+
+  <div id="safeStatus" class="status safe">
+    STATUS: SAFE  
+  </div>
+
+  <div id="phishStatus" class="status phishing">
+    STATUS: PHISHING DETECTED!
+  </div>
+
+  <button onclick="showReport()">View Detailed Report</button>
+
+  <div id="reportBox" class="report">
+    <h3>Phishing Analysis Report</h3>
+    <p><strong>URL:</strong> <span id="rUrl"></span></p>
+    <p><strong>Status:</strong> <span id="rStatus"></span></p>
+    <p><strong>Detection Method:</strong> Rule-based heuristic analysis</p>
+    <p><strong>Indicators:</strong></p>
+    <ul id="rReasons"></ul>
+    <p><strong>Scan Time:</strong> <span id="rTime"></span></p>
+  </div>
+</div>
+
+<script>
+  let lastURL = "";
+  let lastStatus = "";
+  let reasons = [];
+
+  function scan() {
+    const url = document.getElementById("urlInput").value.toLowerCase();
+    const safe = document.getElementById("safeStatus");
+    const phish = document.getElementById("phishStatus");
+    const report = document.getElementById("reportBox");
+
+    safe.style.display = "none";
+    phish.style.display = "none";
+    report.style.display = "none";
+    reasons = [];
+
+    if (url.trim() === "") {
+      alert("Please enter a URL");
+      return;
+    }
+
+    lastURL = url;
+    let isPhishing = false;
+
+    if (!url.startsWith("https://")) {
+      isPhishing = true;
+      reasons.push("URL does not use HTTPS");
+    }
+
+    if (url.length > 75) {
+      isPhishing = true;
+      reasons.push("URL length is unusually long");
+    }
+
+    const keywords = ["login", "verify", "update", "free", "account", "secure", "bank"];
+    for (let k of keywords) {
+      if (url.includes(k)) {
+        isPhishing = true;
+        reasons.push("Suspicious keyword detected: " + k);
+        break;
+      }
+    }
+
+    if (isPhishing) {
+      phish.style.display = "block";
+      lastStatus = "PHISHING";
+    } else {
+      safe.style.display = "block";
+      lastStatus = "SAFE";
+      reasons.push("No suspicious indicators found");
+    }
+  }
+
+  function showReport() {
+    if (lastStatus === "") {
+      alert("Please scan a URL first");
+      return;
+    }
+
+    document.getElementById("rUrl").innerText = lastURL;
+    document.getElementById("rStatus").innerText = lastStatus;
+    document.getElementById("rTime").innerText = new Date().toLocaleString();
+
+    const reasonList = document.getElementById("rReasons");
+    reasonList.innerHTML = "";
+
+    reasons.forEach(r => {
+      const li = document.createElement("li");
+      li.innerText = r;
+      reasonList.appendChild(li);
+    });
+
+    document.getElementById("reportBox").style.display = "block";
+  }
+</script>
+
+</body>
+</html>
